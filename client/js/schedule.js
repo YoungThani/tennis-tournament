@@ -23,7 +23,7 @@ function matchCard(match) {
   const badges = {
     in_progress: '<span class="badge live">● Live</span>',
     scheduled: '<span class="badge">Upcoming</span>',
-    completed: '<span class="badge done">Final</span>',
+    completed: '<span class="badge done">Completed</span>',
   };
 
   // Live matches also show the current game's points

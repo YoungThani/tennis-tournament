@@ -111,7 +111,7 @@ test('a finished match shows the winner and locks the point buttons', async ({ p
   }
   await page.reload();
 
-  await expect(page.locator('.broadcast')).toContainText('Final');
+  await expect(page.locator('.broadcast')).toContainText('Completed');
   await expect(rows(page).nth(0)).toHaveClass(/winner/);
   await expect(rows(page).nth(0)).toContainText(p1.name);
   await expect(rows(page).nth(0).locator('.bc-set')).toHaveText(['6', '6']);

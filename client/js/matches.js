@@ -10,7 +10,7 @@ const formError = document.getElementById('form-error');
 const STATUS_LABELS = {
   scheduled: 'Upcoming',
   in_progress: '● Live',
-  completed: 'Final',
+  completed: 'Completed',
 };
 
 let matches = [];       // the latest list from the server

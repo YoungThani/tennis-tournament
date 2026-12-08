@@ -61,7 +61,7 @@ function showScoreboard() {
   let status;
   if (match.status === 'scheduled') status = '<span class="badge">Not started</span>';
   else if (match.status === 'in_progress') status = '<span class="badge live">● Live</span>';
-  else status = '<span class="badge done">Final</span>';
+  else status = '<span class="badge done">Completed</span>';
 
   document.getElementById('scoreboard').innerHTML = `
     <div class="broadcast">
