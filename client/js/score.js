@@ -197,7 +197,13 @@ async function chooseServer(player) {
 document.getElementById('serve1').addEventListener('click', () => chooseServer(1));
 document.getElementById('serve2').addEventListener('click', () => chooseServer(2));
 
-loadMatch();
-
 // Check for new points every 3 seconds, so anyone else watching this page sees the score change
-const refreshTimer = setInterval(loadMatch, 3000);
+let refreshTimer;
+if (matchId) {
+  loadMatch();
+  refreshTimer = setInterval(loadMatch, 3000);
+} else {
+  // Opened as plain /score.html, with no match chosen: nothing to load or refresh
+  document.getElementById('scoreboard').innerHTML =
+    '<p class="error">No match chosen. Go back to the schedule to pick one.</p>';
+}

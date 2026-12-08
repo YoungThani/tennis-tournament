@@ -1,5 +1,6 @@
 const express = require('express');
 const prisma = require('../db');
+const { rejectBadIds } = require('../ids');
 // The same country list the browser uses (client/js/countries.js)
 const COUNTRIES = require('../../client/js/countries');
 
@@ -12,6 +13,7 @@ const { playerStats } = require('../stats');
 const { withScoreboard } = require('../scoring');
 
 const router = express.Router();
+rejectBadIds(router, { id: 'Player not found' });
 
 // Pick only the fields a player is allowed to have from the request body,
 // so nobody can sneak in things like "id" or "createdAt".

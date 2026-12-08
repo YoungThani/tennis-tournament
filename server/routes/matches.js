@@ -1,8 +1,10 @@
 const express = require('express');
 const prisma = require('../db');
+const { rejectBadIds } = require('../ids');
 const { scoreFromLog, withScoreboard } = require('../scoring');
 
 const router = express.Router();
+rejectBadIds(router, { id: 'Match not found' });
 
 const STATUSES = ['scheduled', 'in_progress', 'completed'];
 

@@ -1,5 +1,6 @@
 const express = require('express');
 const prisma = require('../db');
+const { rejectBadIds } = require('../ids');
 // The same country list the browser uses (client/js/countries.js)
 const COUNTRIES = require('../../client/js/countries');
 
@@ -9,6 +10,7 @@ function isValidCountry(code) {
 }
 
 const router = express.Router();
+rejectBadIds(router, { id: 'Coach not found', playerId: 'Coach or player not found' });
 
 // Pick only the fields a coach is allowed to have from the request body
 function coachData(body) {
