@@ -16,7 +16,7 @@ function coachCard(coach) {
   // Players already linked, each with a ✕ button to unlink
   const linked = coach.players.map((p) => `
     <span class="chip">
-      ${flag(p.country)} ${escapeHtml(p.name)}
+      <a class="player-link" href="/player.html?id=${p.id}">${flag(p.country)} ${escapeHtml(p.name)}</a>
       <button class="chip-remove" title="Unlink" onclick="unlinkPlayer(${coach.id}, ${p.id})">✕</button>
     </span>
   `).join('');

@@ -47,7 +47,7 @@ function showMatches() {
       <td>${formatDate(m.scheduledAt)}</td>
       <td>${escapeHtml(m.round)}</td>
       <td>${escapeHtml(m.court)}</td>
-      <td>${flag(m.player1.country)} <strong>${escapeHtml(m.player1.name)}</strong> vs ${flag(m.player2.country)} <strong>${escapeHtml(m.player2.name)}</strong></td>
+      <td>${flag(m.player1.country)} <a class="player-link" href="/player.html?id=${m.player1Id}"><strong>${escapeHtml(m.player1.name)}</strong></a> vs ${flag(m.player2.country)} <a class="player-link" href="/player.html?id=${m.player2Id}"><strong>${escapeHtml(m.player2.name)}</strong></a></td>
       <td><span class="badge ${m.status === 'in_progress' ? 'live' : ''} ${m.status === 'completed' ? 'done' : ''}">${STATUS_LABELS[m.status]}</span></td>
       <td class="actions">
         <a class="button-link" href="/score.html?id=${m.id}">Score</a>

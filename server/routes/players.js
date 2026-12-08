@@ -8,6 +8,9 @@ function isValidCountry(code) {
   return COUNTRIES.some((c) => c.code === code);
 }
 
+const { playerStats } = require('../stats');
+const { withScoreboard } = require('../scoring');
+
 const router = express.Router();
 
 // Pick only the fields a player is allowed to have from the request body,
@@ -41,6 +44,29 @@ router.get('/:id', async (req, res) => {
     return res.status(404).json({ error: 'Player not found' });
   }
   res.json(player);
+});
+
+// GET /api/players/:id/profile → everything for the player's profile page:
+// their details, their stats (worked out from every match), and their matches
+router.get('/:id/profile', async (req, res) => {
+  const id = Number(req.params.id);
+  const player = await prisma.player.findUnique({ where: { id }, include: { coaches: true } });
+  if (!player) {
+    return res.status(404).json({ error: 'Player not found' });
+  }
+
+  // Every match this player is in, as player 1 or player 2. Newest first.
+  const matches = await prisma.match.findMany({
+    where: { OR: [{ player1Id: id }, { player2Id: id }] },
+    orderBy: { scheduledAt: 'desc' },
+    include: { player1: true, player2: true, winner: true, sets: { orderBy: { setNumber: 'asc' } } },
+  });
+
+  res.json({
+    player,
+    stats: playerStats(id, matches),
+    matches: matches.map(withScoreboard),
+  });
 });
 
 // POST /api/players → create a player

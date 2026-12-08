@@ -28,7 +28,7 @@ function showPlayers() {
   tbody.innerHTML = players.map((p) => `
     <tr>
       <td>${p.ranking ?? '<span class="muted">–</span>'}</td>
-      <td><span class="person">${avatar(p.name)}<strong>${escapeHtml(p.name)}</strong></span></td>
+      <td><a class="person player-link" href="/player.html?id=${p.id}">${avatar(p.name)}<strong>${escapeHtml(p.name)}</strong></a></td>
       <td>${flag(p.country)} ${escapeHtml(countryName(p.country))}</td>
       <td>${p.age ?? ''}</td>
       <td>${escapeHtml(PLAYS_LABELS[p.plays] || p.plays || '')}</td>

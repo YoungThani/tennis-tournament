@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Player · Tennis Tournament</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+  <!-- Apply the saved light/dark choice before the page draws, so it doesn't flash -->
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header>
+    <nav class="nav">
+      <a class="logo" href="/">🎾 Tennis <span>Tour</span></a>
+      <div class="nav-links">
+        <a href="/">Schedule</a>
+        <a href="/players.html" class="active">Players</a>
+        <a href="/coaches.html">Coaches</a>
+        <a href="/matches.html">Matches</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <p><a href="/players.html" class="back-link">← All players</a></p>
+
+    <div id="profile">
+      <div class="card skeleton" style="height: 160px"></div>
+      <div class="card skeleton" style="height: 220px"></div>
+    </div>
+  </main>
+
+  <script src="/js/countries.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/player.js"></script>
+</body>
+</html>
