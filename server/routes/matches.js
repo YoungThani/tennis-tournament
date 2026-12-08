@@ -132,6 +132,7 @@ router.delete('/:id', async (req, res) => {
 
 // Recalculate the score from the point log and save everything:
 // the log, the current game's points, the set scores, the status and the winner.
+// Returns null if someone else changed the score while we were saving (see below).
 async function saveScore(match, pointLog) {
   const score = scoreFromLog(pointLog, match.bestOf, match.firstServer);
 
@@ -139,28 +140,42 @@ async function saveScore(match, pointLog) {
   if (score.winner === 1) winnerId = match.player1Id;
   if (score.winner === 2) winnerId = match.player2Id;
 
-  const updated = await prisma.match.update({
-    where: { id: match.id },
-    data: {
-      pointLog,
-      player1Points: score.points[0],
-      player2Points: score.points[1],
-      winnerId,
-      status: winnerId ? 'completed' : 'in_progress',
-      // Replace the old set rows with the newly calculated ones
-      sets: {
-        deleteMany: {},
-        create: score.sets.map(([p1Games, p2Games], i) => ({
-          setNumber: i + 1,
-          player1Games: p1Games,
-          player2Games: p2Games,
-        })),
+  // Two points sent at the same moment (a double-click, or two umpires on the same match)
+  // would both start from the same old score, and one point would be lost.
+  // So only save if the point log is still exactly what we started from.
+  const updated = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.match.updateMany({
+      where: { id: match.id, pointLog: match.pointLog },
+      data: { pointLog },
+    });
+    if (claimed.count === 0) return null; // the score changed under us: save nothing
+
+    return tx.match.update({
+      where: { id: match.id },
+      data: {
+        pointLog,
+        player1Points: score.points[0],
+        player2Points: score.points[1],
+        winnerId,
+        status: winnerId ? 'completed' : 'in_progress',
+        // Replace the old set rows with the newly calculated ones
+        sets: {
+          deleteMany: {},
+          create: score.sets.map(([p1Games, p2Games], i) => ({
+            setNumber: i + 1,
+            player1Games: p1Games,
+            player2Games: p2Games,
+          })),
+        },
       },
-    },
-    include: matchDetails,
-  });
-  return withScoreboard(updated);
+      include: matchDetails,
+    });
+  }, { maxWait: 10_000, timeout: 20_000 }); // the database is far away, so allow time
+
+  return updated && withScoreboard(updated);
 }
+
+const SCORE_CHANGED = 'The score changed while saving. Check the scoreboard and try again.';
 
 // POST /api/matches/:id/point  body: { "player": 1 } → player 1 won the point
 router.post('/:id/point', async (req, res) => {
@@ -177,7 +192,11 @@ router.post('/:id/point', async (req, res) => {
     return res.status(400).json({ error: 'This match is already finished' });
   }
 
-  res.json(await saveScore(match, match.pointLog + player));
+  const saved = await saveScore(match, match.pointLog + player);
+  if (!saved) {
+    return res.status(409).json({ error: SCORE_CHANGED });
+  }
+  res.json(saved);
 });
 
 // POST /api/matches/:id/undo → take back the last point
@@ -190,7 +209,11 @@ router.post('/:id/undo', async (req, res) => {
     return res.status(400).json({ error: 'No points to undo' });
   }
 
-  res.json(await saveScore(match, match.pointLog.slice(0, -1)));
+  const saved = await saveScore(match, match.pointLog.slice(0, -1));
+  if (!saved) {
+    return res.status(409).json({ error: SCORE_CHANGED });
+  }
+  res.json(saved);
 });
 
 module.exports = router;

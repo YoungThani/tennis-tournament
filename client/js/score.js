@@ -6,6 +6,7 @@ const controls = document.getElementById('umpire-controls');
 const errorLine = document.getElementById('score-error');
 
 let match = null; // the latest version of the match from the server
+let saving = false; // true while a point or undo is being saved
 
 // Build one player's row of the broadcast scoreboard
 function boardRow(player, playerNumber, sets) {
@@ -150,6 +151,9 @@ function confetti() {
 }
 
 async function loadMatch() {
+  // Don't refresh while a point is saving: redrawing would switch the buttons back on,
+  // and a second click then could be sent before the first point is saved.
+  if (saving) return;
   try {
     updateMatch(await api('GET', `/api/matches/${matchId}`));
     revealOnScroll(document.querySelector('main'));
@@ -164,12 +168,15 @@ async function loadMatch() {
 async function sendScore(url, body) {
   errorLine.textContent = '';
   // Switch the buttons off while saving, so a fast double-click can't send two points at once
+  saving = true;
   controls.querySelectorAll('button').forEach((b) => (b.disabled = true));
   try {
     updateMatch(await api('POST', url, body));
   } catch (err) {
     errorLine.textContent = err.message;
     showScoreboard(); // switch the buttons back on
+  } finally {
+    saving = false;
   }
 }
 

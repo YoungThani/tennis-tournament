@@ -102,15 +102,23 @@ router.put('/:id', async (req, res) => {
 
 // DELETE /api/players/:id → delete a player
 router.delete('/:id', async (req, res) => {
+  const id = Number(req.params.id);
+
+  // Check for matches first. (Postgres refuses the delete anyway, but its error doesn't
+  // come with a Prisma code we can recognise, so we'd only be able to show a generic error.)
+  const matchCount = await prisma.match.count({
+    where: { OR: [{ player1Id: id }, { player2Id: id }] },
+  });
+  if (matchCount > 0) {
+    return res.status(409).json({ error: 'Player has matches and cannot be deleted' });
+  }
+
   try {
-    await prisma.player.delete({ where: { id: Number(req.params.id) } });
+    await prisma.player.delete({ where: { id } });
     res.status(204).end();
   } catch (err) {
     if (err.code === 'P2025') {
       return res.status(404).json({ error: 'Player not found' });
-    }
-    if (err.code === 'P2003') {
-      return res.status(409).json({ error: 'Player has matches and cannot be deleted' });
     }
     throw err;
   }

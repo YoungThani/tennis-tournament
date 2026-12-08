@@ -1,0 +1,24 @@
+{
+  "name": "tennis-tournament",
+  "version": "1.0.0",
+  "description": "A small web app for running a tennis tournament: players, coaches, a match schedule, and live point-by-point scoring.",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YoungThani/tennis-tournament.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/YoungThani/tennis-tournament/issues"
+  },
+  "homepage": "https://github.com/YoungThani/tennis-tournament#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}
