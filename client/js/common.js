@@ -144,3 +144,10 @@ function formatDate(isoString) {
     minute: '2-digit',
   });
 }
+
+// When you press the browser's Back button, it may show a frozen copy of the page
+// from before (the "back/forward cache"), with old data. If that happens, reload
+// the page so it asks the server for the latest data.
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) location.reload();
+});

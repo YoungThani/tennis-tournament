@@ -11,6 +11,13 @@ app.use(express.json());
 // Serve the frontend files from the /client folder
 app.use(express.static(path.join(__dirname, '..', 'client')));
 
+// API answers change all the time (scores, links...), so tell the browser never to
+// keep a copy. Otherwise the Back button can show old data from the browser's cache.
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
 // Health check: confirms the server is running and can talk to the database
 app.get('/api/health', async (req, res) => {
   const players = await prisma.player.count();

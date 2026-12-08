@@ -17,7 +17,7 @@ function coachCard(coach) {
   const linked = coach.players.map((p) => `
     <span class="chip">
       <a class="player-link" href="/player.html?id=${p.id}">${flag(p.country)} ${escapeHtml(p.name)}</a>
-      <button class="chip-remove" title="Unlink" onclick="unlinkPlayer(${coach.id}, ${p.id})">✕</button>
+      <button class="chip-remove" title="Unlink" onclick="unlinkPlayer(${coach.id}, ${p.id}, this)">✕</button>
     </span>
   `).join('');
 
@@ -51,7 +51,7 @@ function coachCard(coach) {
       ${options ? `
         <div class="link-row">
           <select id="link-select-${coach.id}">${options}</select>
-          <button class="small" onclick="linkPlayer(${coach.id})">Link player</button>
+          <button class="small" onclick="linkPlayer(${coach.id}, this)">Link player</button>
         </div>
       ` : ''}
     </div>
@@ -69,8 +69,8 @@ function showCoaches() {
 
 async function loadCoaches() {
   try {
-    coaches = await api('GET', '/api/coaches');
-    players = await api('GET', '/api/players');
+    // Ask for both lists at the same time, instead of one after the other
+    [coaches, players] = await Promise.all([api('GET', '/api/coaches'), api('GET', '/api/players')]);
     showCoaches();
     revealOnScroll(document.querySelector('main'));
   } catch (err) {
@@ -81,22 +81,35 @@ async function loadCoaches() {
 
 // ---------- Linking players ----------
 
-async function linkPlayer(coachId) {
+// The server answers a link/unlink with the coach's updated player list,
+// so we can redraw that coach straight away instead of reloading everything.
+function replaceCoach(updated) {
+  coaches = coaches.map((c) => (c.id === updated.id ? updated : c));
+  showCoaches();
+}
+
+async function linkPlayer(coachId, button) {
   const playerId = document.getElementById(`link-select-${coachId}`).value;
+  button.disabled = true;
+  button.textContent = 'Linking…';
   try {
-    await api('POST', `/api/coaches/${coachId}/players/${playerId}`);
-    loadCoaches();
+    replaceCoach(await api('POST', `/api/coaches/${coachId}/players/${playerId}`));
   } catch (err) {
     alert(err.message);
+    button.disabled = false;
+    button.textContent = 'Link player';
   }
 }
 
-async function unlinkPlayer(coachId, playerId) {
+async function unlinkPlayer(coachId, playerId, button) {
+  button.disabled = true;
+  button.textContent = '…';
   try {
-    await api('DELETE', `/api/coaches/${coachId}/players/${playerId}`);
-    loadCoaches();
+    replaceCoach(await api('DELETE', `/api/coaches/${coachId}/players/${playerId}`));
   } catch (err) {
     alert(err.message);
+    button.disabled = false;
+    button.textContent = '✕';
   }
 }
 
